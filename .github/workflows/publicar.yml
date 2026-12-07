@@ -82,7 +82,7 @@ jobs:
         if: steps.decide.outputs.publicar == 'true' && env.GDRIVE_FOLDER_ID != '' && steps.cache.outputs.cache-hit != 'true'
         run: |
           npm ci --no-audit --no-fund
-          rclone copy ":drive:" fotos-origem --transfers 8
+          rclone copy ":drive:" fotos-origem --transfers 8 --create-empty-src-dirs
           npm run fotos -- fotos-origem
 
       - name: Guardar fotos otimizadas
