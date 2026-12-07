@@ -1,0 +1,123 @@
+# Publica o site no GitHub Pages.
+# - A cada push na main (mudança de código/texto).
+# - De hora em hora: confere a pasta do Gabriel no Google Drive e, se algo mudou,
+#   baixa, otimiza as fotos e publica de novo. Se nada mudou, termina em segundos.
+# - Manualmente pela aba Actions ("Run workflow").
+#
+# Segredos (Settings > Secrets and variables > Actions), veja docs/CONFIGURAR-FOTOS.md:
+#   GDRIVE_SA_JSON    chave JSON da conta de serviço do Google (só leitura)
+#   GDRIVE_FOLDER_ID  id da pasta "Site Gabriel Ramos" no Drive
+# Sem os segredos, o site é publicado com molduras no lugar das fotos.
+
+name: Publicar site
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write # só para o commit vazio que mantém o agendamento ativo
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    env:
+      GDRIVE_SA_JSON: ${{ secrets.GDRIVE_SA_JSON }}
+      GDRIVE_FOLDER_ID: ${{ secrets.GDRIVE_FOLDER_ID }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Conferir a pasta do Drive
+        id: drive
+        if: env.GDRIVE_FOLDER_ID != ''
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq rclone > /dev/null
+          printf '%s' "$GDRIVE_SA_JSON" > "$RUNNER_TEMP/sa.json"
+          echo "RCLONE_DRIVE_SERVICE_ACCOUNT_FILE=$RUNNER_TEMP/sa.json" >> "$GITHUB_ENV"
+          echo "RCLONE_DRIVE_ROOT_FOLDER_ID=$GDRIVE_FOLDER_ID" >> "$GITHUB_ENV"
+          echo "RCLONE_DRIVE_SCOPE=drive.readonly" >> "$GITHUB_ENV"
+          export RCLONE_DRIVE_SERVICE_ACCOUNT_FILE="$RUNNER_TEMP/sa.json" RCLONE_DRIVE_ROOT_FOLDER_ID="$GDRIVE_FOLDER_ID" RCLONE_DRIVE_SCOPE=drive.readonly
+          # Lista (caminho, tamanho, data) de tudo na pasta: muda quando o Gabriel mexe em qualquer foto.
+          rclone lsf -R --format "pst" ":drive:" | sort > "$RUNNER_TEMP/lista.txt"
+          echo "hash=$(sha256sum "$RUNNER_TEMP/lista.txt" | cut -c1-16)" >> "$GITHUB_OUTPUT"
+
+      - name: Recuperar fotos já otimizadas
+        id: cache
+        if: env.GDRIVE_FOLDER_ID != ''
+        uses: actions/cache/restore@v4
+        with:
+          path: fotos
+          key: fotos-${{ steps.drive.outputs.hash }}-${{ hashFiles('tools/atualizar-fotos.mjs', 'assets/js/data.js') }}
+          restore-keys: fotos-
+
+      # Agendamento sem nenhuma mudança na pasta: nada a fazer.
+      - name: Decidir se publica
+        id: decide
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "${{ steps.cache.outputs.cache-hit }}" = "true" ]; then
+            echo "publicar=false" >> "$GITHUB_OUTPUT"; echo "Nenhuma mudança nas fotos."
+          else
+            echo "publicar=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/setup-node@v4
+        if: steps.decide.outputs.publicar == 'true' && env.GDRIVE_FOLDER_ID != '' && steps.cache.outputs.cache-hit != 'true'
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Baixar e otimizar as fotos
+        if: steps.decide.outputs.publicar == 'true' && env.GDRIVE_FOLDER_ID != '' && steps.cache.outputs.cache-hit != 'true'
+        run: |
+          npm ci --no-audit --no-fund
+          rclone copy ":drive:" fotos-origem --transfers 8
+          npm run fotos -- fotos-origem
+
+      - name: Guardar fotos otimizadas
+        if: steps.decide.outputs.publicar == 'true' && env.GDRIVE_FOLDER_ID != '' && steps.cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: fotos
+          key: fotos-${{ steps.drive.outputs.hash }}-${{ hashFiles('tools/atualizar-fotos.mjs', 'assets/js/data.js') }}
+
+      - name: Montar o site
+        if: steps.decide.outputs.publicar == 'true'
+        run: |
+          mkdir -p _site fotos
+          [ -f fotos/fotos.js ] || echo "window.FOTOS = {};" > fotos/fotos.js
+          cp -r *.html assets fotos _site/
+
+      - uses: actions/configure-pages@v5
+        if: steps.decide.outputs.publicar == 'true'
+      - uses: actions/upload-pages-artifact@v3
+        if: steps.decide.outputs.publicar == 'true'
+        with:
+          path: _site
+      - id: deploy
+        if: steps.decide.outputs.publicar == 'true'
+        uses: actions/deploy-pages@v4
+
+      # O GitHub desliga agendamentos de repositórios sem commits há 60 dias.
+      # Se o último commit tem mais de 50 dias, faz um commit vazio para manter a sincronização viva.
+      - name: Manter o agendamento ativo
+        if: github.event_name == 'schedule'
+        run: |
+          last=$(git log -1 --format=%ct)
+          if [ $(( $(date +%s) - last )) -gt $(( 50 * 86400 )) ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git commit --allow-empty -m "chore: manter sincronização de fotos ativa"
+            git push
+          fi

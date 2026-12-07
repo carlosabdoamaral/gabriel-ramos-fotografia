@@ -1,0 +1,12 @@
+{
+  "name": "gabriel-ramos-fotografia",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "fotos": "node tools/atualizar-fotos.mjs",
+    "paginas": "node tools/gerar-categorias.cjs"
+  },
+  "devDependencies": {
+    "sharp": "^0.34.0"
+  }
+}

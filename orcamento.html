@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Orçamento · Gabriel Ramos Fotografia</title>
+  <meta name="description" content="Peça seu orçamento de fotografia em menos de um minuto. A conversa continua no WhatsApp.">
+  <meta name="theme-color" content="#0f0f0e">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/site.css">
+  <link rel="stylesheet" href="assets/css/orcamento.css">
+</head>
+<body class="q-page">
+  <header class="header header--solid" data-over="false">
+    <div class="wrap header__in">
+      <a class="brand" href="index.html" aria-label="Gabriel Ramos Fotografia, início"><b>Gabriel Ramos</b><small>Fotografia</small></a>
+      <a class="link" href="index.html#portfolio">Voltar ao portfólio</a>
+    </div>
+  </header>
+
+  <main class="q wrap">
+    <div class="q__progress" aria-hidden="true"><span id="q-bar"></span></div>
+
+    <form class="q__main" id="q-form" novalidate>
+      <p class="kicker" id="q-count"></p>
+      <div id="q-step" aria-live="polite"></div>
+      <div class="q__actions">
+        <button class="q__back" type="button" id="q-back">← Voltar</button>
+        <button class="btn" type="submit" id="q-next">Continuar <span class="arrow" aria-hidden="true">→</span></button>
+      </div>
+    </form>
+
+    <aside class="q__side" aria-labelledby="q-side-t">
+      <p class="kicker" id="q-side-t">Seu pedido</p>
+      <ol class="q__summary" id="q-summary"></ol>
+      <p class="q__note">Nada é enviado nem salvo aqui. No final, a mensagem abre pronta no WhatsApp do Gabriel e você revisa antes de enviar.</p>
+    </aside>
+  </main>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/orcamento.js"></script>
+</body>
+</html>

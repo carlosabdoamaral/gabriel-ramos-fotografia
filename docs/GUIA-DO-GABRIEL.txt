@@ -1,0 +1,66 @@
+COMO COLOCAR FOTOS NO SEU SITE
+==============================
+
+Gabriel, o site pega as fotos sozinho de uma pasta no seu Google Drive.
+Você não precisa mexer em nada técnico. É só organizar as pastas.
+
+
+A PASTA "Site Gabriel Ramos"
+----------------------------
+
+Dentro dela existem estas pastas. Não mude os nomes delas:
+
+  Capa do site ............ 1 foto deitada (horizontal). É a foto grande do topo.
+  Sobre mim ............... 1 foto sua, em pé (vertical).
+  Aniversários
+  Batizados e Cerimônias
+  Ensaios
+  Corporativo
+  Eventos e Esporte
+
+
+AS 3 REGRAS
+-----------
+
+1. O que está na pasta, está no site.
+   Colocou uma foto em "Ensaios"? Ela aparece na página de Ensaios.
+
+2. A ordem é a do nome do arquivo.
+   A PRIMEIRA foto de cada pasta vira a capa daquele tipo na página inicial.
+   Para escolher a ordem, renomeie assim: 01 noiva.jpg, 02 igreja.jpg, 03 festa.jpg...
+
+3. Apagou da pasta, sai do site.
+
+
+DEPOIS DE MEXER
+---------------
+
+O site atualiza sozinho em até 1 hora. Não precisa avisar ninguém.
+
+
+COMO EXPORTAR (Lightroom ou outro editor)
+-----------------------------------------
+
+  - Formato: JPG (o formato HEIC do iPhone não funciona).
+  - Tamanho: pode mandar grande, do jeito que você entrega ao cliente.
+    O site reduz e deixa leve sozinho.
+  - Dica: um nome que descreve a foto ajuda no Google.
+    Ex.: "01 bolo da Alice.jpg" é melhor que "DSC_4821.jpg".
+  - A localização (GPS) e os dados da câmera são apagados automaticamente.
+
+
+MUITO IMPORTANTE
+----------------
+
+Só coloque fotos que o cliente AUTORIZOU publicar.
+Principalmente fotos de crianças: tenha a autorização dos pais por escrito
+(pode ser uma linha no contrato ou uma mensagem no WhatsApp guardada).
+
+
+DÚVIDAS OU ALGO ESTRANHO NO SITE
+--------------------------------
+
+Fale com o Carlos. Se uma foto não apareceu depois de 1 hora, confira se ela
+está em JPG e dentro de uma das pastas acima (não solta fora delas).
+
+Sugestão: de 9 a 15 fotos por tipo. Poucas e ótimas valem mais que muitas.
